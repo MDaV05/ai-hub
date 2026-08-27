@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Hub</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--card:#12121a;--card-hover:#1a1a2e;--text:#e0e0e0;--text-dim:#888;--accent:#6c63ff;--glow:rgba(108,99,255,.3);--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.mesh{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 20% 50%,rgba(108,99,255,.08),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(99,170,255,.06),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(255,99,135,.05),transparent 50%);pointer-events:none}
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem}
+header{text-align:center;margin-bottom:2rem}
+h1{font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,#6c63ff,#43e8d8,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px}
+.tagline{color:var(--text-dim);margin-top:.4rem;font-size:.95rem}
+.search-wrap{max-width:420px;margin:1.5rem auto 0;position:relative}
+.search-wrap input{width:100%;padding:.7rem 1rem .7rem 2.6rem;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:var(--card);color:var(--text);font-size:.9rem;outline:none;transition:border .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-dim);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.legend{display:flex;gap:1.2rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+.legend span{font-size:.75rem;color:var(--text-dim);display:flex;align-items:center;gap:.3rem}
+.legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-g{background:var(--green)}.dot-r{background:var(--red)}.dot-a{background:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1.5rem}
+.card{position:relative;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.3rem;text-decoration:none;color:inherit;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden;cursor:pointer}
+.card::before{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(135deg,var(--glow),transparent);opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-4px);border-color:rgba(108,99,255,.3);box-shadow:0 8px 32px rgba(108,99,255,.15)}
+.card:hover::before{opacity:1}
+.card-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;position:relative;z-index:1}
+.card-logo{width:36px;height:36px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.05);padding:4px}
+.card-name{font-size:1rem;font-weight:600;flex:1}
+.card-badge{font-size:.6rem;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.badge-ok{background:rgba(34,197,94,.12);color:var(--green)}
+.badge-vpn{background:rgba(239,68,68,.12);color:var(--red)}
+.card-features{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;position:relative;z-index:1}
+.feat{font-size:.65rem;padding:2px 8px;border-radius:20px;background:rgba(108,99,255,.1);color:rgba(108,99,255,.9)}
+.card-desc{font-size:.75rem;color:var(--text-dim);line-height:1.35;position:relative;z-index:1}
+.shine{position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.03),transparent);transition:left .6s;pointer-events:none}
+.card:hover .shine{left:100%}
+.add-card{border:2px dashed rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:160px;transition:border-color .2s,transform .3s cubic-bezier(.4,0,.2,1)}
+.add-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.add-icon{width:40px;height:40px;border-radius:50%;background:rgba(108,99,255,.12);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--accent)}
+.add-label{font-size:.8rem;color:var(--text-dim)}
+.del-btn{position:absolute;top:.6rem;right:.6rem;width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.15);color:var(--red);border:none;cursor:pointer;font-size:.7rem;display:none;align-items:center;justify-content:center;z-index:2;line-height:1}
+.card-custom .del-btn{display:flex}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.active{display:flex}
+.modal{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.8rem;width:100%;max-width:440px;position:relative}
+.modal h2{font-size:1.2rem;margin-bottom:1.2rem;font-weight:700}
+.modal label{display:block;font-size:.75rem;color:var(--text-dim);margin-bottom:.3rem;margin-top:.8rem}
+.modal input,.modal select{width:100%;padding:.55rem .75rem;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);font-size:.85rem;outline:none}
+.modal input:focus,.modal select:focus{border-color:var(--accent)}
+.modal select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center}
+.logo-preview{display:flex;align-items:center;gap:.7rem;margin-top:.5rem;padding:.6rem;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.logo-preview img{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.05);padding:2px}
+.logo-preview span{font-size:.75rem;color:var(--text-dim)}
+.logo-preview .lp-check{color:var(--green)}
+.logo-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal-btns{display:flex;gap:.6rem;margin-top:1.3rem}
+.btn{flex:1;padding:.6rem;border-radius:10px;border:none;font-size:.85rem;font-weight:600;cursor:pointer;transition:background .2s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#5a52e0}
+.btn-cancel{background:rgba(255,255,255,.06);color:var(--text)}.btn-cancel:hover{background:rgba(255,255,255,.1)}
+footer{text-align:center;margin-top:2.5rem;color:var(--text-dim);font-size:.75rem}
+@media(max-width:600px){
+  h1{font-size:2rem}
+  .grid{grid-template-columns:1fr 1fr;gap:.75rem}
+  .card{padding:1rem}
+  .card-logo{width:30px;height:30px}
+  .card-name{font-size:.85rem}
+  .feat{font-size:.6rem;padding:1px 6px}
+  .card-desc{font-size:.7rem}
+}
+@media(max-width:380px){
+  .grid{grid-template-columns:1fr}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .4s ease both}
+</style>
+</head>
+<body>
+<div class="mesh"></div>
+<div class="container">
+  <header>
+    <h1>AI Hub</h1>
+    <p class="tagline">Every major AI chatbot — one place</p>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Search chatbots or features..." autocomplete="off">
+    </div>
+    <div class="legend">
+      <span><span class="dot dot-g"></span> Works in Iran</span>
+      <span><span class="dot dot-r"></span> VPN Required</span>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer>All links open in a new tab &bull; Data stored locally in your browser</footer>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Add a Chatbot</h2>
+    <label>Name</label>
+    <input id="m-name" placeholder="e.g. Poe">
+    <label>Chat URL</label>
+    <input id="m-url" placeholder="https://poe.com">
+    <div class="logo-preview" id="logo-preview" style="display:none"></div>
+    <label>Logo URL (optional — auto-detected from URL above)</label>
+    <input id="m-logo" placeholder="https://cdn.simpleicons.org/poe/fff">
+    <label>Brand Color (hex, optional)</label>
+    <input id="m-color" placeholder="#6c63ff" maxlength="7">
+    <label>Features (comma-separated)</label>
+    <input id="m-feats" placeholder="Multi-model, Image Gen, Free">
+    <label>Iran Access</label>
+    <select id="m-iran"><option value="ok">Works Direct</option><option value="vpn">VPN Required</option></select>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCard()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BUILTINS = [
+  {name:"ChatGPT",url:"https://chatgpt.com",slug:"openai",color:"10a37f",features:["Deep Research","DALL-E","Voice","Codex","Web Browsing","Custom GPTs","Memory"],desc:"OpenAI's flagship — research, code, create, talk",iran:"vpn"},
+  {name:"Claude",url:"https://claude.ai",slug:"anthropic",color:"cc7733",features:["Projects","Artifacts","Extended Thinking","Web Search","200K Context"],desc:"Anthropic's careful, capable assistant",iran:"vpn"},
+  {name:"DeepSeek",url:"https://chat.deepseek.com",slug:"deepseek",color:"4d6bfe",features:["DeepThink R1","Web Search","File Upload","Coding","Open Source"],desc:"Frontier reasoning & coding — fully free",iran:"ok"},
+  {name:"Qwen",url:"https://chat.qwen.ai",slug:"alibabacloud",color:"6366f1",features:["Web Search","Image Gen","File Analysis","Multilingual","Code"],desc:"Alibaba's multi-modal AI — 29+ languages",iran:"ok"},
+  {name:"Grok",url:"https://grok.com",slug:"x",color:"ffffff",features:["DeepSearch","Image Gen","X Real-time","Big Brain"],desc:"xAI's unfiltered chatbot — live social data",iran:"vpn"},
+  {name:"Duck.ai",url:"https://duck.ai",slug:"duckduckgo",color:"de5833",features:["Anonymous","Image Gen","Voice Chat","No Signup","Private"],desc:"Privacy-first AI — no tracking, no accounts",iran:"ok"},
+  {name:"Gemini",url:"https://gemini.google.com",slug:"google",color:"4285f4",features:["Deep Research","Live Voice","Veo Video","Gems","Workspace"],desc:"Google's multimodal AI — deeply integrated",iran:"vpn"},
+  {name:"Kimi",url:"https://kimi.moonshot.cn",slug:"moonshotai",color:"00c896",features:["1M Context","Long-doc Q&A","K3 Model","Vision"],desc:"Moonshot AI — giant context, long documents",iran:"ok"},
+  {name:"Z.ai",url:"https://chat.z.ai",slug:"zhipuai",color:"a855f7",features:["Code Gen","AI Slides","Deep Search","GLM-5.3","No Login"],desc:"Zhipu AI's free chatbot — code & presentations",iran:"ok"},
+  {name:"HuggingChat",url:"https://huggingface.co/chat",slug:"huggingface",color:"ffd500",features:["130+ Models","Web Search","File Upload","No Signup","Open Source"],desc:"Open-source models — no account needed",iran:"ok"},
+  {name:"Copilot",url:"https://copilot.microsoft.com",slug:"microsoft",color:"00bcd4",features:["Web Search","Image Gen","DALL-E","M365","Free"],desc:"Microsoft's AI — built into Windows & Edge",iran:"ok"},
+  {name:"Perplexity",url:"https://www.perplexity.ai",slug:"perplexity",color:"20b8cd",features:["Cited Answers","Deep Research","Model Council","Web Search"],desc:"AI search engine — every answer has sources",iran:"ok"},
+  {name:"Meta AI",url:"https://meta.ai",slug:"meta",color:"0668e1",features:["Chat","Image Gen","Voice","WhatsApp","Instagram"],desc:"Free AI in WhatsApp, Messenger & Instagram",iran:"ok"},
+  {name:"Mistral (Vibe)",url:"https://chat.mistral.ai",slug:"mistral",color:"f77c00",features:["Web Search","Image Gen Flux","Code Exec","Canvas","Agents"],desc:"European AI — fast, open, privacy-aware",iran:"ok"}
+];
+
+function getCustom(){try{return JSON.parse(localStorage.getItem("aihub_custom")||"[]")}catch{return[]}}
+function setCustom(c){localStorage.setItem("aihub_custom",JSON.stringify(c))}
+
+function logoHTML(item){
+  if(item.slug) return `<img class="card-logo" src="https://cdn.simpleicons.org/${item.slug}/${item.color}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">`;
+  if(item.logo) return `<img class="card-logo" src="${item.logo}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">`;
+  return `<div class="card-logo" style="display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--accent);background:rgba(108,99,255,.12)">${item.name.charAt(0)}</div>`;
+}
+
+function renderCards(filter=""){
+  const grid=document.getElementById("grid");
+  const all=[...BUILTINS,...getCustom()];
+  const f=filter.toLowerCase();
+  const filtered=all.filter(c=>{
+    if(!f)return true;
+    return c.name.toLowerCase().includes(f)||c.features.some(ft=>ft.toLowerCase().includes(f))||c.desc.toLowerCase().includes(f);
+  });
+  grid.innerHTML="";
+  filtered.forEach((c,i)=>{
+    const isCustom=i>=BUILTINS.length;
+    const delay=Math.min(i*0.04,0.6);
+    const badge=c.iran==="ok"?`<span class="card-badge badge-ok">&#10003; Iran</span>`:`<span class="card-badge badge-vpn">&#9650; VPN</span>`;
+    const feats=c.features.map(f=>`<span class="feat">${f}</span>`).join("");
+    const a=document.createElement("a");
+    a.className="card"+(isCustom?" card-custom":"");
+    a.href=c.url;
+    a.target="_blank";
+    a.rel="noopener";
+    a.style.animationDelay=delay+"s";
+    a.innerHTML=`<div class="shine"></div><button class="del-btn" onclick="event.preventDefault();event.stopPropagation();removeCustom(${i-BUILTINS.length})" title="Remove">&times;</button><div class="card-top">${logoHTML(c)}<span class="card-name">${c.name}</span>${badge}</div><div class="card-features">${feats}</div><div class="card-desc">${c.desc}</div>`;
+    grid.appendChild(a);
+  });
+  const add=document.createElement("div");
+  add.className="card add-card";
+  add.style.animationDelay=Math.min(filtered.length*0.04,0.6)+"s";
+  add.onclick=()=>document.getElementById("modal").classList.add("active");
+  add.innerHTML=`<div class="add-icon">+</div><div class="add-label">Add Chatbot</div>`;
+  grid.appendChild(add);
+}
+
+function removeCustom(idx){const c=getCustom();c.splice(idx,1);setCustom(c);renderCards(document.getElementById("search").value)}
+
+function closeModal(){document.getElementById("modal").classList.remove("active");document.getElementById("logo-preview").style.display="none";["m-name","m-url","m-logo","m-color","m-feats"].forEach(id=>document.getElementById(id).value="")}
+
+function saveCard(){
+  const name=document.getElementById("m-name").value.trim();
+  const url=document.getElementById("m-url").value.trim();
+  if(!name||!url){alert("Name and URL are required");return}
+  const item={name,url,slug:"",logo:document.getElementById("m-logo").value.trim(),color:document.getElementById("m-color").value.trim().replace("#","")||"6c63ff",features:document.getElementById("m-feats").value.split(",").map(s=>s.trim()).filter(Boolean),desc:"Custom chatbot",iran:document.getElementById("m-iran").value};
+  const c=getCustom();c.push(item);setCustom(c);closeModal();renderCards(document.getElementById("search").value);
+}
+
+document.getElementById("search").addEventListener("input",e=>renderCards(e.target.value));
+document.getElementById("modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeModal()});
+
+let faviconTimer=null;
+document.getElementById("m-url").addEventListener("input",function(){
+  clearTimeout(faviconTimer);
+  const val=this.value.trim();
+  const preview=document.getElementById("logo-preview");
+  if(!val){preview.style.display="none";return}
+  let domain="";
+  try{domain=new URL(val.includes("://")?val:"https://"+val).hostname}catch{return}
+  if(!domain){preview.style.display="none";return}
+  preview.style.display="flex";
+  preview.innerHTML=`<div class="logo-spinner"></div><span>Detecting logo...</span>`;
+  faviconTimer=setTimeout(()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const faviconUrl="https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
+      preview.innerHTML=`<img src="${faviconUrl}" alt="favicon"><span class="lp-check">&#10003;</span><span>Logo found for ${domain}</span>`;
+      const logoInput=document.getElementById("m-logo");
+      if(!logoInput.value.trim())logoInput.value=faviconUrl;
+      if(!document.getElementById("m-name").value.trim()){
+        const guess=domain.replace(/^www\./,"").split(".")[0];
+        document.getElementById("m-name").value=guess.charAt(0).toUpperCase()+guess.slice(1);
+      }
+    };
+    img.onerror=()=>{
+      preview.innerHTML=`<span style="color:var(--text-dim)">No favicon found — you can paste a logo URL below</span>`;
+    };
+    img.src="https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
+  },400);
+});
+
+renderCards();
+</script>
+</body>
+</html>
